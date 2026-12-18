@@ -1,10 +1,8 @@
 const http = require("http");
 
-const warnings = {};
-
 const server = http.createServer((req, res) => {
   if (req.method === "GET") {
-    res.writeHead(200);
+    res.writeHead(200, {"Content-Type": "text/plain"});
     return res.end("DUBAI BOT ONLINE");
   }
 
@@ -14,17 +12,24 @@ const server = http.createServer((req, res) => {
     req.on("data", chunk => body += chunk);
 
     req.on("end", () => {
-      try {
-        const data = JSON.parse(body);
+      let reply = "DUBAI BOT: Không hiểu lệnh.";
 
-        console.log("DUBAI BOT received:", data);
-
-        res.writeHead(200);
-        res.end("OK");
-      } catch {
-        res.writeHead(400);
-        res.end("Invalid JSON");
+      if (body.includes("/help")) {
+        reply = [
+          "DUBAI BOT - MENU",
+          "/help - Xem lệnh",
+          "/warn - Cảnh cáo",
+          "/rules - Nội quy",
+          "/game - Trò chơi",
+          "/ping - Kiểm tra bot"
+        ].join("\n");
       }
+
+      res.writeHead(200, {
+        "Content-Type": "text/plain"
+      });
+      res.end(reply);
+      console.log(reply);
     });
 
     return;
